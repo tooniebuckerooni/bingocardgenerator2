@@ -1508,46 +1508,64 @@ async function getExportPubKey(){
 // Token format: base64url(payloadJSON) + "." + base64url(signature).
 // payload = {device_id, exp(ms)}. Signature is ECDSA P-256 / SHA-256 (IEEE
 // P1363 r||s, as produced by WebCrypto) over the UTF-8 bytes of the payload
-// segment string. Returns true only if the signature is valid, the token is
-// unexpired, and device_id matches this browser.
+// segment string. Returns '' only if the signature is valid, the token is
+// unexpired, and device_id matches this browser; otherwise a short reason code
+// (shown to the customer and sent to analytics so a failure can be diagnosed).
 async function verifyExportToken(token){
   try{
     const key=await getExportPubKey();
-    if(!key||typeof token!=='string'||token.indexOf('.')<0) return false;
+    if(!key) return 'no_public_key';
+    if(typeof token!=='string'||token.indexOf('.')<0) return 'bad_token';
     const [p,s]=token.split('.');
     const sig=b64urlToBytes(s);
     const signingInput=new TextEncoder().encode(p);
     const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,sig,signingInput);
-    if(!ok) return false;
+    if(!ok) return 'bad_signature';
     const payload=JSON.parse(new TextDecoder().decode(b64urlToBytes(p)));
-    if(!payload||typeof payload.exp!=='number'||Date.now()>payload.exp) return false;
-    if(payload.device_id&&payload.device_id!==getDeviceId()) return false;
-    return true;
-  }catch(e){return false;}
+    if(!payload||typeof payload.exp!=='number') return 'bad_token';
+    if(Date.now()>payload.exp) return 'token_expired_check_device_clock';
+    if(payload.device_id&&payload.device_id!==getDeviceId()) return 'device_mismatch';
+    return '';
+  }catch(e){return 'verify_error';}
 }
 
 // FAIL CLOSED: any failure (no license, network error, invalid license,
-// bad/expired/forged token, unconfigured public key) → {pro:false}.
+// bad/expired/forged token, unconfigured public key) → {pro:false, reason}.
+// `reason` is a short code naming the stage that refused; the Worker's own
+// codes (ls_status:…, ls_invalid:…, product_not_allowed, sign_failed, …) pass
+// through unchanged.
 async function authorizeExport(){
   try{
     const d=JSON.parse(localStorage.getItem('fce_pro')||'null');
-    if(!d?.ok||!d.key) return {pro:false};
+    if(!d?.ok||!d.key) return {pro:false,reason:'no_license'};
     const data=await callWorker({action:'export_token',license_key:d.key,instance_id:d.instance_id||undefined,device_id:getDeviceId()});
-    if(!data||!data.valid||!data.token) return {pro:false};
-    return {pro:await verifyExportToken(data.token)};
-  }catch(e){return {pro:false};}
+    if(!data||!data.valid||!data.token) return {pro:false,reason:(data&&data.reason)||'worker_refused'};
+    const bad=await verifyExportToken(data.token);
+    return bad?{pro:false,reason:bad}:{pro:true,reason:''};
+  }catch(e){return {pro:false,reason:'worker_unreachable'};}
+}
+// Set when someone who HAS a stored licence still gets a demo export. The final
+// "Downloaded N demo cards" toast reads it: before, that toast replaced the
+// "couldn't verify" one within seconds, so a paying customer saw Pro controls
+// and a watermark and never learned why.
+let proVerifyFail='';
+function demoNote(base){
+  return proVerifyFail?`Pro check failed (${proVerifyFail}) — this is a watermarked demo. Re-activate your key from 🔑, or email support with this code.`:base;
 }
 // Decides whether an export is clean or watermarked. Users with no stored
 // license get a watermarked demo instantly (no network). Anyone claiming Pro
 // gets a live FAIL-CLOSED server check — if it can't be confirmed, the export
 // falls back to a watermarked demo instead of producing a clean file.
-async function exportAuth(feature){
+async function exportAuth(feature,opts){
+  proVerifyFail='';
   let d=null;try{d=JSON.parse(localStorage.getItem('fce_pro')||'null');}catch(e){}
-  if(!d?.ok||!d.key){gev('watermark_download',{feature});return false;}
-  const {pro}=await authorizeExport();
+  if(!d?.ok||!d.key){if(!(opts&&opts.quiet))gev('watermark_download',{feature});return false;}
+  const {pro,reason}=await authorizeExport();
   if(pro) return true;
-  toast('Couldn’t verify your Pro access — downloading a watermarked demo. Re-activate or renew for clean cards.','err');
-  gev('pro_verify_failed',{feature});
+  proVerifyFail=reason||'unknown';
+  console.warn('Pro export check failed:',proVerifyFail);
+  toast(demoNote(),'err',9000);
+  gev('pro_verify_failed',{feature,reason:proVerifyFail});
   return false;
 }
 function goCheckout(plan){
@@ -2998,7 +3016,7 @@ async function genPDF(){
       const safe=(document.getElementById('ct').value||'bingo').replace(/[^a-z0-9]/gi,'-').replace(/-+/g,'-').toLowerCase();
       doc.save(`${safe}-cards.pdf`);
       gev('pdf_downloaded',{card_count:pCount,layout,theme,is_pro:clean});
-      toast(clean?`Downloaded ${pCount} card${pCount>1?'s':''}!`:`Downloaded ${pCount} demo card${pCount>1?'s':''} — a pass removes the watermark.`,'ok');
+      clean?toast(`Downloaded ${pCount} card${pCount>1?'s':''}!`,'ok'):toast(demoNote(`Downloaded ${pCount} demo card${pCount>1?'s':''} — a pass removes the watermark.`),proVerifyFail?'err':'ok',proVerifyFail?9000:undefined);
     }catch(err){console.error(err);toast('PDF generation failed.','err');}
     finally{btn.innerHTML=pdfBtnLabel();btn.disabled=!listStatus().ok;}
   },60);
@@ -3019,7 +3037,7 @@ async function openGal(){
   // Generating the gallery is free — unauthorized users see watermarked
   // previews. Clean full-resolution images require live server
   // authorization — FAIL CLOSED.
-  const {pro}=await authorizeExport();
+  const pro=await exportAuth('gallery',{quiet:true});
   btn.innerHTML='<span class="sp"></span> Generating...';
   setTimeout(async ()=>{
     galCvs=[];galSeeds=[];
@@ -3107,7 +3125,7 @@ async function dlZip(){
     const blob=await zip.generateAsync({type:'blob'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${safe}-cards.zip`;a.click();
     gev('zip_downloaded',{card_count:galCvs.length,is_pro:clean});
-    toast(clean?'ZIP downloaded!':'Demo ZIP downloaded — a pass removes the watermark.','ok');
+    clean?toast('ZIP downloaded!','ok'):toast(demoNote('Demo ZIP downloaded — a pass removes the watermark.'),proVerifyFail?'err':'ok',proVerifyFail?9000:undefined);
   }catch(e){toast('ZIP failed.','err');}
   finally{btn.innerHTML='↓ Download All (ZIP)';btn.disabled=false;}
 }
@@ -3146,9 +3164,9 @@ function dlShared(){
 // ============================================================
 // UTILITIES
 // ============================================================
-function toast(msg,type){
+function toast(msg,type,ms){
   const el=document.getElementById('toast');el.textContent=msg;el.className='toast show '+(type||'');
-  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3400);
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),ms||3400);
 }
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
