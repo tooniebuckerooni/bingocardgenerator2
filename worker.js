@@ -97,10 +97,13 @@ export default {
     // Handled before the shared try/catch so it can NEVER fall into the
     // fail-open path below. A license outage means no token, full stop.
     if (action === 'export_token') {
+      // Every refusal carries a short `reason` code (5 Dec 2026). Before this the
+      // Worker answered a bare {valid:false} for all of them, so a Pro customer
+      // who got a watermarked PDF could not be told apart from a forged request,
+      // an expired pass, a bad signing key or an LS outage. Codes only, no secrets.
+      const no = (reason) => new Response(JSON.stringify({ valid: false, reason }), { headers });
       try {
-        if (!env.EXPORT_SIGNING_JWK) {
-          return new Response(JSON.stringify({ valid: false, error: 'Signing key not configured' }), { headers });
-        }
+        if (!env.EXPORT_SIGNING_JWK) return no('no_signing_key');
         const res = await fetch('https://api.lemonsqueezy.com/v1/licenses/validate', {
           method: 'POST',
           headers: {
@@ -111,52 +114,68 @@ export default {
           body: JSON.stringify({ license_key, instance_id: instance_id || undefined }),
         });
         const data = await res.json();
-        const isActive = data.valid === true && data.license_key?.status === 'active' && licenceAllowed(data, env);
-        if (!isActive) {
-          return new Response(JSON.stringify({ valid: false }), { headers });
-        }
+        if (data.valid !== true) return no('ls_invalid:' + String(data.error || data.license_key?.status || 'unknown').slice(0, 60));
+        if (data.license_key?.status !== 'active') return no('ls_status:' + String(data.license_key?.status || 'unknown'));
+        if (!licenceAllowed(data, env)) return no('product_not_allowed');
         const exp = Date.now() + TOKEN_TTL_MS;
-        const token = await signExportToken({ device_id: body.device_id || null, exp }, env.EXPORT_SIGNING_JWK);
+        let token;
+        try {
+          token = await signExportToken({ device_id: body.device_id || null, exp }, env.EXPORT_SIGNING_JWK);
+        } catch (e) {
+          console.error('export token signing failed:', e && e.message);
+          return no('sign_failed');
+        }
         return new Response(JSON.stringify({ valid: true, token, exp }), { headers });
       } catch (e) {
         // FAIL CLOSED — any error means no clean export.
-        return new Response(JSON.stringify({ valid: false }), { headers });
+        console.error('export_token error:', e && e.message);
+        return no('ls_unreachable');
       }
     }
 
     try {
       // --- ACTIVATE (first use on a device) ---
+      // Fails CLOSED, unlike validate below (5 Dec 2026). Failing open here told the
+      // browser "Pro activated" for ANY string whenever LS hiccuped, with no
+      // instance behind it: the customer saw Pro controls (logo, branding) while
+      // every export, which is gated separately, came out as a watermarked demo.
       if (action === 'activate') {
-        const res = await fetch('https://api.lemonsqueezy.com/v1/licenses/activate', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${env.LS_API_KEY}`,
-            'Content-Type': 'application/json',
-            'Accept': 'application/json',
-          },
-          body: JSON.stringify({
-            license_key,
-            instance_name: body.instance_name || 'BCG Device',
-          }),
-        });
-
-        const data = await res.json();
-
-        // LS returns activated: true on success
-        if (data.activated && licenceAllowed(data, env)) {
+        let ares;
+        try {
+          ares = await fetch('https://api.lemonsqueezy.com/v1/licenses/activate', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${env.LS_API_KEY}`,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: JSON.stringify({
+              license_key,
+              instance_name: body.instance_name || 'BCG Device',
+            }),
+          });
+          const adata = await ares.json();
+          if (adata.activated && licenceAllowed(adata, env)) {
+            return new Response(JSON.stringify({
+              valid: true,
+              instance_id: adata.instance?.id || null,
+              status: adata.license_key?.status || 'active',
+            }), { headers });
+          }
           return new Response(JSON.stringify({
-            valid: true,
-            instance_id: data.instance?.id || null,
-            status: data.license_key?.status || 'active',
+            valid: false,
+            error: adata.activated
+              ? 'This key is for a different product and cannot unlock the generator.'
+              : (adata.error || 'Activation failed — check your license key and try again.'),
+          }), { headers });
+        } catch (e) {
+          console.error('LS activate error:', e && e.message);
+          return new Response(JSON.stringify({
+            valid: false,
+            error: 'Could not reach the license server — please try again in a minute.',
           }), { headers });
         }
-
-        return new Response(JSON.stringify({
-          valid: false,
-          error: data.error || 'Activation failed — check your license key and try again.',
-        }), { headers });
       }
-
       // --- VALIDATE (periodic re-check, on every page load if Pro active) ---
       const res = await fetch('https://api.lemonsqueezy.com/v1/licenses/validate', {
         method: 'POST',
@@ -187,9 +206,10 @@ export default {
       }), { headers });
 
     } catch (e) {
-      // If LS API is down, fail open (don't lock out valid users).
-      // NOTE: this only affects the UI unlock (activate/validate). Clean exports
-      // are gated separately by export_token above, which fails CLOSED.
+      // VALIDATE only: if the LS API is down, fail open so a customer who is
+      // already activated is not locked out mid-session. Activate and
+      // export_token both fail CLOSED. Clean exports are gated separately by
+      // export_token, which never falls through to here.
       console.error('LS API error:', e.message);
       return new Response(JSON.stringify({
         valid: true,

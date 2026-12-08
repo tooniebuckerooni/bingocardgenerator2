@@ -1,4 +1,48 @@
-# What's next — 2026-09-09 (updated 2026-11-10)
+# What's next — 2026-09-09 (updated 2026-12-08)
+
+## 2026-12-08: a paying customer got a watermarked PDF with his logo on it
+
+Caleb (Presto Entertainment) activated two keys on Fri 4 Dec and every PDF still
+carried the demo watermark, while the Pro-only logo printed. The PDF he sent is
+a landscape 50-card run (jsPDF, 20:09 PST) with the watermark on all 25 pages, so
+the export check refused for the whole run. What was established:
+
+- **Live `index.html` is byte-identical to `main`**, and the worker is up: probes
+  with a made-up key got normal `license_key not found.` answers, so the Lemon
+  Squeezy API is reachable and `EXPORT_SIGNING_JWK` is set.
+- **With matching keys the whole path works** (headless Chromium, real
+  `worker.js`, only LS mocked): activate, export token, clean PDF.
+- **Two real defects, both fixed in this branch.** (1) The worker's `activate`
+  failed open: if LS answered with anything unparseable it said "Pro activated"
+  for any string, so the Pro controls unlocked while every export (gated
+  separately, fail-closed) came out as a demo. It now fails closed; `validate`
+  keeps its fail-open on purpose. (2) The "couldn't verify your Pro access" toast
+  was replaced within seconds by "Downloaded N demo cards", so the customer never
+  saw why. The final toast now carries a reason code, and `export_token` returns
+  one (`ls_status:…`, `ls_invalid:…`, `product_not_allowed`, `sign_failed`,
+  `no_signing_key`, `ls_unreachable`, and client-side `bad_signature`,
+  `token_expired_check_device_clock`, `device_mismatch`, `no_public_key`).
+- **Still unproven: what tripped it for Caleb.** The code cannot say, because the
+  refusal was invisible. The likeliest suspects are on the Cloudflare/LS side:
+  `EXPORT_SIGNING_JWK` not being the private half of the public key in
+  `index.html` (this is the "sanity-check a Pro download" item below, which has
+  never been ticked), a Day Pass key LS reports as not `active`, or
+  `LS_PRODUCT_IDS` missing his product.
+
+**Owner actions, in order:**
+
+1. **Re-paste `worker.js`** in Cloudflare (it changed; the old one is the one that
+   hides the reason) and deploy this branch.
+2. **Find Caleb's reason.** Ask him to download once more and send the code in
+   the red message, or look in LS > Licenses for his two keys (status, expires,
+   product) and in Cloudflare > Workers > bcg-license-verify > Logs for
+   `export token signing failed` / `export_token error`.
+3. **Buy or activate your own Day Pass, download a PDF, and confirm it is clean.**
+   If it says `bad_signature` or `sign_failed`, regenerate the keypair per the
+   comment at the top of `worker.js` and update `EXPORT_TOKEN_PUBKEY_SPKI_B64`
+   together.
+4. Tell Caleb it is a site fault and refund or extend him; he did everything right.
+
 
 ## 2026-11-10: the Search Console verdict, and how to land what is in flight
 
