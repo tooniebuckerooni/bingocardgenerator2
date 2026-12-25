@@ -56,6 +56,24 @@ function licenceAllowed(data, env) {
   return true;
 }
 
+// PayPal-bought licences (25 Dec 2026). Keys that start "FCE-" were sold through
+// PayPal by the fce-checkout Worker, which answers the same validate/activate API
+// as Lemon Squeezy. They are routed there instead of to LS, and they skip the LS
+// store/product filter (fce-checkout only ever issues keys for Generator passes).
+// FCE_LICENSE_URL e.g. "https://fce-checkout.dustinramsbottom.workers.dev". Unset,
+// nothing changes: every key goes to Lemon Squeezy exactly as before.
+function isFceKey(key, env) {
+  return !!env.FCE_LICENSE_URL && /^FCE-/i.test(String(key || '').trim());
+}
+function licenseApi(key, env, path) {
+  return isFceKey(key, env)
+    ? String(env.FCE_LICENSE_URL).replace(/\/+$/, '') + '/v1/licenses/' + path
+    : 'https://api.lemonsqueezy.com/v1/licenses/' + path;
+}
+function allowedFor(key, data, env) {
+  return isFceKey(key, env) ? true : licenceAllowed(data, env);
+}
+
 export default {
   async fetch(request, env) {
 
@@ -104,7 +122,7 @@ export default {
       const no = (reason) => new Response(JSON.stringify({ valid: false, reason }), { headers });
       try {
         if (!env.EXPORT_SIGNING_JWK) return no('no_signing_key');
-        const res = await fetch('https://api.lemonsqueezy.com/v1/licenses/validate', {
+        const res = await fetch(licenseApi(license_key, env, 'validate'), {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${env.LS_API_KEY}`,
@@ -116,7 +134,7 @@ export default {
         const data = await res.json();
         if (data.valid !== true) return no('ls_invalid:' + String(data.error || data.license_key?.status || 'unknown').slice(0, 60));
         if (data.license_key?.status !== 'active') return no('ls_status:' + String(data.license_key?.status || 'unknown'));
-        if (!licenceAllowed(data, env)) return no('product_not_allowed');
+        if (!allowedFor(license_key, data, env)) return no('product_not_allowed');
         const exp = Date.now() + TOKEN_TTL_MS;
         let token;
         try {
@@ -142,7 +160,7 @@ export default {
       if (action === 'activate') {
         let ares;
         try {
-          ares = await fetch('https://api.lemonsqueezy.com/v1/licenses/activate', {
+          ares = await fetch(licenseApi(license_key, env, 'activate'), {
             method: 'POST',
             headers: {
               'Authorization': `Bearer ${env.LS_API_KEY}`,
@@ -155,7 +173,7 @@ export default {
             }),
           });
           const adata = await ares.json();
-          if (adata.activated && licenceAllowed(adata, env)) {
+          if (adata.activated && allowedFor(license_key, adata, env)) {
             return new Response(JSON.stringify({
               valid: true,
               instance_id: adata.instance?.id || null,
@@ -177,7 +195,7 @@ export default {
         }
       }
       // --- VALIDATE (periodic re-check, on every page load if Pro active) ---
-      const res = await fetch('https://api.lemonsqueezy.com/v1/licenses/validate', {
+      const res = await fetch(licenseApi(license_key, env, 'validate'), {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${env.LS_API_KEY}`,
@@ -193,7 +211,7 @@ export default {
       const data = await res.json();
 
       // Active status means subscription is paid and current
-      const isActive = data.valid === true && data.license_key?.status === 'active' && licenceAllowed(data, env);
+      const isActive = data.valid === true && data.license_key?.status === 'active' && allowedFor(license_key, data, env);
 
       return new Response(JSON.stringify({
         valid: isActive,
