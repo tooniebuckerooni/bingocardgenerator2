@@ -1639,6 +1639,29 @@ function wmPdfPage(doc,PW,PH){
   // Free exports double as a backlink — clicking the watermark band opens the site.
   try{doc.link(0,PH*.15,PW,PH*.7,{url:'https://bingocardgenerator.online/'});}catch(e){}
 }
+// Free exports: a small "Made free at" credit in the outer margin, outside every
+// trim line, so cutting the sheet in two or squaring a card removes it cleanly.
+const CREDIT_TEXT='Made free at bingocardgenerator.online';
+function creditPdfPage(doc,PW,PH,isLand){
+  try{
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(150,150,150);
+    const url={url:'https://bingocardgenerator.online/'};
+    if(!isLand){
+      const g=portraitLayout(PW,PH,brandStripHeight());
+      const y=Math.min(PH-24,g.oy+g.cardH+14);
+      doc.text(CREDIT_TEXT,PW/2,y,{align:'center'});
+      const w=doc.getTextWidth(CREDIT_TEXT);doc.link(PW/2-w/2,y-8,w,10,url);
+    }else{
+      // Rotated up the outer edge of each card's half: left edge of the left card,
+      // right edge of the right card. Both sit in the 18pt margin, outside the card.
+      const g=landscapeLayout(PW,PH,brandStripHeight());
+      const midY=g.M+g.ch/2,w=doc.getTextWidth(CREDIT_TEXT);
+      doc.text(CREDIT_TEXT,g.M/2+3,midY+w/2,{angle:90});
+      doc.text(CREDIT_TEXT,PW-g.M/2-3,midY-w/2,{angle:-90});
+      doc.link(0,midY-w/2,g.M,w,url);doc.link(PW-g.M,midY-w/2,g.M,w,url);
+    }
+  }catch(e){}
+}
 function actPro(){
   isPro=true;
   document.getElementById('pb').classList.add('show');
@@ -3014,7 +3037,7 @@ async function genPDF(){
       }
       if(!clean){
         const np=doc.internal.getNumberOfPages();
-        for(let p=1;p<=np;p++){doc.setPage(p);wmPdfPage(doc,PW,PH);}
+        for(let p=1;p<=np;p++){doc.setPage(p);wmPdfPage(doc,PW,PH);creditPdfPage(doc,PW,PH,isLand);}
       }
       const safe=(document.getElementById('ct').value||'bingo').replace(/[^a-z0-9]/gi,'-').replace(/-+/g,'-').toLowerCase();
       doc.save(`${safe}-cards.pdf`);
