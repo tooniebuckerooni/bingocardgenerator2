@@ -106,6 +106,9 @@ const footer = () => `<footer>
   <p style="margin-top:8px">
 ${LINKS.concat(LEGAL).map(([h, t]) => `    <a href="${h}">${t}</a>`).join("\n")}
   </p>
+  <!-- fce:family -->
+  ${fs.readFileSync(path.join(REPO, "_content/copy/family-row.html"), "utf8").trim()}
+  <!-- /fce:family -->
 </footer>`;
 
 // One FAQ definition -> the visible accordion and the FAQPage schema.
