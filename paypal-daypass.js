@@ -9,7 +9,7 @@
 (function () {
   var LIVE = false;
   var ENV = "sandbox";
-  var CLIENT_ID = "";
+  var CLIENT_ID = "AYL6XR8DInTwSXRTDp7taz1sB-dXs04P3JBfyINnIScMbYiUVHnOjgzxISZWQS1kkZ2VICH0-1Fg7Orl"; // sandbox
   var WORKER = "https://fce-checkout.dustinramsbottom.workers.dev";
   if (!LIVE && !/[?&]paypal-preview\b/.test(location.search)) return;
 
