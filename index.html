@@ -1724,6 +1724,7 @@ function creditPdfPage(doc,PW,PH,isLand){
 }
 function actPro(){
   isPro=true;
+  document.getElementById('cleanbar').classList.remove('show'); // no offer to someone who just paid
   document.getElementById('pb').classList.add('show');
   document.getElementById('nub').style.display='none';
   const nk=document.getElementById('nkey');if(nk)nk.style.display='none';
