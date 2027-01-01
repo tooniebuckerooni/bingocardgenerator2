@@ -183,7 +183,7 @@
       "name": "How much does Pro cost?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Designing and previewing is free — unlimited cards, every font and theme, and downloads carrying a demo watermark all cost nothing. A pass removes the watermark and unlocks custom branding, so your logo or your night's details print on every card: a one-time Day Pass at $6.99 for 24 hours, Monthly at $24/month, or Annual at $116/year (about $10/month). Every pass unlocks clean, watermark-free PDF, PNG, and ZIP downloads plus share links."
+        "text": "Designing and previewing is free — unlimited cards, every font and theme, and downloads carrying a demo watermark all cost nothing. That includes trying your own logo and your night's details. A pass gives you clean copies with no demo mark: a one-time Day Pass at $6.99 for 24 hours, Monthly at $24/month, or Annual at $116/year (about $10/month). Every pass unlocks clean, watermark-free PDF, PNG, and ZIP downloads plus share links."
       }
     },
     {
@@ -539,13 +539,6 @@ textarea:focus{border-color:rgba(245,166,35,.5)}
 .tg::after{content:'';position:absolute;top:2px;left:2px;width:17px;height:17px;background:#fff;border-radius:50%;transition:transform var(--t);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .tg.on::after{transform:translateX(19px)}
 .ttx{font-size:14.5px;font-weight:500;user-select:none}
-/* PRO-GATED PANEL — branding is a paid feature; the controls are locked rather
-   than left usable, so the live preview can never promise a strip the PDF won't
-   draw (both share portraitLayout()/landscapeLayout()). */
-.pbdg{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:20px;background:var(--ord);color:var(--or);font-size:9.5px;font-weight:700;letter-spacing:1.5px;vertical-align:2px}
-.plck{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:11px 13px;background:var(--ord);border:1px solid rgba(224,92,42,.28);border-radius:var(--rs);color:var(--tx2);font-size:13px;line-height:1.45;cursor:pointer}
-.plck b{color:var(--or);font-weight:700}
-.plocked>.tgr,.plocked>#brand-opts{opacity:.42;pointer-events:none;filter:grayscale(.5)}
 .ppills{display:flex;gap:8px;margin-top:14px}
 .pp{flex:1;padding:8px;background:var(--sf2);border:1px solid var(--bd);border-radius:30px;color:var(--mt);font-family:'Outfit',sans-serif;font-size:13px;cursor:pointer;transition:all var(--t)}
 .pp.sl{border-color:var(--gn);color:var(--gn);background:var(--gnd)}
@@ -668,6 +661,9 @@ textarea:focus{border-color:rgba(245,166,35,.5)}
 .gci{width:100%;display:block}
 
 /* MODAL */
+.bact{min-height:44px}.bcnc{min-height:44px}
+#cleanbar{display:none;position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:190;width:min(560px,calc(100% - 24px));align-items:center;gap:12px;padding:14px 16px;background:var(--sf);border:1px solid var(--or);border-radius:var(--r);box-shadow:0 10px 34px rgba(0,0,0,.35)}
+#cleanbar.show{display:flex}#cleanbar>div{flex:1;min-width:0;font-size:13.5px;line-height:1.4;color:var(--tx2)}#cleanbar b{display:block;color:var(--tx);font-size:15px}#cleanbar .bact{flex:none;padding:12px 16px}
 .mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;align-items:center;justify-content:center}
 .mbg.open{display:flex}
 .mbox{background:var(--sf);border:1px solid var(--bhi);border-radius:var(--r);padding:30px;max-width:380px;width:90%}
@@ -915,9 +911,9 @@ textarea:focus{border-color:rgba(245,166,35,.5)}
     </div>
 
     <div class="og">
-      <div class="ot">Branding <span class="pbdg">Pro</span></div>
+      <div class="ot">Branding</div>
       <div id="branding-section">
-        <div class="plck" id="brand-lock" onclick="goCheckout()">🔒 <span>Putting your logo or your night's details on every card is a <b>Pro</b> feature — unlock it with a pass →</span></div>
+        <div class="fn2" id="brand-note" style="margin:0 0 14px">Try your logo free. It prints without the demo mark once you have a pass.</div>
         <div class="tgr" onclick="togBranding()">
           <div class="tg on" id="brand-tg"></div>
           <span class="ttx">Show branding on printed cards</span>
@@ -1037,7 +1033,7 @@ textarea:focus{border-color:rgba(245,166,35,.5)}
           <div class="ccb" onclick="adjC(1,'p')">+</div>
         </div>
       </div>
-      <div class="fn2" id="fnp">Free downloads include a demo watermark · <a href="#" onclick="goCheckout();return false">Remove it with a pass →</a></div>
+      <div class="fn2" id="fnp">Free to print with a demo mark. <a href="#" onclick="goCheckout();return false">Get clean cards from $6.99 →</a></div>
       <button class="bdl" id="dlb" onclick="genPDF()" disabled>Add 25+ squares to continue</button>
     </div>
     <div id="sp2" style="display:none">
@@ -1052,7 +1048,7 @@ textarea:focus{border-color:rgba(245,166,35,.5)}
           <div class="ccb" onclick="adjC(1,'s')">+</div>
         </div>
       </div>
-      <div class="fn2" id="fns">Free PNGs, ZIPs &amp; share links include a demo watermark · <a href="#" onclick="goCheckout();return false">Remove it with a pass →</a></div>
+      <div class="fn2" id="fns">Free PNGs, ZIPs &amp; share links carry a demo mark. <a href="#" onclick="goCheckout();return false">Get clean cards from $6.99 →</a></div>
       <button class="bsg" id="sgb" onclick="openGal()" disabled>📲 Generate Share Cards</button>
     </div>
   </div>
@@ -1081,7 +1077,7 @@ textarea:focus{border-color:rgba(245,166,35,.5)}
   <div class="procard-wide" id="pros">
     <div class="proe">⚡ Go Pro</div>
     <h3 class="pw-h3">CHOOSE YOUR PASS</h3>
-    <p class="pw-sub">Every plan unlocks the same thing: <strong>watermark-free, print-ready downloads</strong> — PDFs, PNGs, bulk ZIPs, and clean share links — plus <strong>custom branding</strong> on every card. Unlimited cards, all fonts &amp; themes, priority support.</p>
+    <p class="pw-sub">Every plan unlocks the same thing: <strong>watermark-free, print-ready downloads</strong> — PDFs, PNGs, bulk ZIPs, and clean share links — plus <strong>your logo</strong> on every printed PDF. Unlimited cards, all fonts &amp; themes, priority support.</p>
     <div class="prpick3">
       <div class="prplan">
         <div class="prplan-h"><span class="prplan-n">Day Pass</span><span class="prplan-p">$6.99</span></div>
@@ -1185,7 +1181,7 @@ textarea:focus{border-color:rgba(245,166,35,.5)}
     </div>
     <div class="faq-item" onclick="togFaq(this)">
       <button class="faq-q">How much does Pro cost? <span class="faq-chev">▼</span></button>
-      <div class="faq-a">Designing and previewing is free — unlimited cards, every font and theme, and downloads carrying a demo watermark all cost nothing. A pass removes the watermark and unlocks custom branding, so your logo or your night's details print on every card: a one-time Day Pass at $6.99 for 24 hours, Monthly at $24/month, or Annual at $116/year (about $10/month). Every pass unlocks clean, watermark-free PDF, PNG, and ZIP downloads plus share links.</div>
+      <div class="faq-a">Designing and previewing is free — unlimited cards, every font and theme, and downloads carrying a demo watermark all cost nothing. That includes trying your own logo and your night's details. A pass gives you clean copies with no demo mark: a one-time Day Pass at $6.99 for 24 hours, Monthly at $24/month, or Annual at $116/year (about $10/month). Every pass unlocks clean, watermark-free PDF, PNG, and ZIP downloads plus share links.</div>
     </div>
     <div class="faq-item" onclick="togFaq(this)">
       <button class="faq-q">Do you sell ready-made bingo games? <span class="faq-chev">▼</span></button>
@@ -1283,6 +1279,27 @@ textarea:focus{border-color:rgba(245,166,35,.5)}
       <button class="bcnc" onclick="cModal()">Cancel</button>
     </div>
   </div>
+</div>
+
+<!-- PASS NOT CONFIRMED -->
+<div class="mbg" id="pq" role="dialog" aria-modal="true" aria-labelledby="pq-t">
+  <div class="mbox">
+    <h4 id="pq-t"></h4>
+    <p id="pq-p"></p>
+    <div class="mact" style="flex-wrap:wrap">
+      <button class="bact" id="pq-go"></button>
+      <button class="bcnc" id="pq-demo">Get the demo version</button>
+      <button class="bcnc" id="pq-x" style="flex-basis:100%">Close</button>
+    </div>
+    <p style="margin:14px 0 0;font-size:12px">Still stuck? Email us this code and we'll sort it out: <b id="pq-c" style="color:var(--tx)"></b></p>
+  </div>
+</div>
+
+<!-- OFFER AFTER A FREE DOWNLOAD -->
+<div id="cleanbar" role="status">
+  <div><b id="cleanbar-t"></b><span>Get the clean copy from $6.99. Your game is saved.</span></div>
+  <button class="bact" onclick="document.getElementById('cleanbar').classList.remove('show');goCheckout()">See passes</button>
+  <button class="bcnc" aria-label="Close" onclick="document.getElementById('cleanbar').classList.remove('show')">✕</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1441,7 +1458,14 @@ async function tryAct(){
 
   try{
     const deviceId=getDeviceId();
-    const data=await callWorker({action:'activate',license_key:key,instance_name:'BCG Device '+deviceId.slice(0,8)});
+    // Same key already active here? Check it instead of using up another device slot.
+    let old=null;try{old=JSON.parse(localStorage.getItem('fce_pro')||'null');}catch(e){}
+    let data=null;
+    if(old&&old.key===key&&old.instance_id){
+      const v=await callWorker({action:'validate',license_key:key,instance_id:old.instance_id});
+      if(v.valid&&v.status==='active')data={valid:true,instance_id:old.instance_id};
+    }
+    if(!data)data=await callWorker({action:'activate',license_key:key,instance_name:'BCG Device '+deviceId.slice(0,8)});
     if(data.valid){
       localStorage.setItem('fce_pro',JSON.stringify({ok:true,key,instance_id:data.instance_id||null,type:'ls',verified:Date.now()}));
       cModal();actPro();gev('pro_activated',{method:'license_key'});toast('Pro activated!','ok');
@@ -1498,6 +1522,7 @@ async function chkPro(){
 function b64ToBytes(b64){const bin=atob(b64);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
 function b64urlToBytes(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return b64ToBytes(s);}
 
+const CLOCK_GRACE_MS=26*3600*1000;
 let _exportPubKey=null;
 async function getExportPubKey(){
   if(_exportPubKey) return _exportPubKey;
@@ -1526,7 +1551,10 @@ async function verifyExportToken(token){
     if(!ok) return 'bad_signature';
     const payload=JSON.parse(new TextDecoder().decode(b64urlToBytes(p)));
     if(!payload||typeof payload.exp!=='number') return 'bad_token';
-    if(Date.now()>payload.exp) return 'token_expired_check_device_clock';
+    // The token was fetched a moment ago and is signed, so a computer whose clock
+    // or time zone is wrong must not cost a paying customer their clean file
+    // (1 Jan 2027). Only a clock more than a day out is refused.
+    if(Date.now()>payload.exp+CLOCK_GRACE_MS) return 'token_expired_check_device_clock';
     if(payload.device_id&&payload.device_id!==getDeviceId()) return 'device_mismatch';
     return '';
   }catch(e){return 'verify_error';}
@@ -1547,29 +1575,66 @@ async function authorizeExport(){
     return bad?{pro:false,reason:bad}:{pro:true,reason:''};
   }catch(e){return {pro:false,reason:'worker_unreachable'};}
 }
-// Set when someone who HAS a stored licence still gets a demo export. The final
-// "Downloaded N demo cards" toast reads it: before, that toast replaced the
-// "couldn't verify" one within seconds, so a paying customer saw Pro controls
-// and a watermark and never learned why.
-let proVerifyFail='';
-function demoNote(base){
-  return proVerifyFail?`Pro check failed (${proVerifyFail}) — this is a watermarked demo. Re-activate your key from 🔑, or email support with this code.`:base;
+// A customer with a stored pass is NEVER handed a watermarked file by surprise
+// (1 Jan 2027). Before this, one slow answer from Lemon Squeezy, a wrong clock or
+// a key that never finished activating printed "FREE DEMO" across cards they had
+// paid for. Now: retry quietly, repair a half-activated key, and if the pass still
+// can't be confirmed, stop and ask. exportAuth() resolves to
+//   true  = clean file · false = demo file (no pass, or they chose the demo)
+//   null  = make nothing (they closed the box); every caller must handle it.
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let authOk={key:'',t:-1e9}; // one good answer covers the next 4 minutes, so 20 PNGs are 1 check
+async function confirmPass(){
+  let r=await authorizeExport();
+  if(!r.pro&&/^(ls_unreachable|worker_unreachable|worker_refused|ls_invalid:(Too Many|unknown))/i.test(r.reason)){await wait(1500);r=await authorizeExport();}
+  if(!r.pro&&r.reason==='ls_status:inactive'){
+    // The key is paid for but was never activated on this device: do it now.
+    try{
+      const d=JSON.parse(localStorage.getItem('fce_pro'));
+      const a=await callWorker({action:'activate',license_key:d.key,instance_name:'BCG Device '+getDeviceId().slice(0,8)});
+      if(a.valid){d.instance_id=a.instance_id||null;d.verified=Date.now();localStorage.setItem('fce_pro',JSON.stringify(d));r=await authorizeExport();}
+    }catch(e){}
+  }
+  return r;
 }
-// Decides whether an export is clean or watermarked. Users with no stored
-// license get a watermarked demo instantly (no network). Anyone claiming Pro
-// gets a live FAIL-CLOSED server check — if it can't be confirmed, the export
-// falls back to a watermarked demo instead of producing a clean file.
 async function exportAuth(feature,opts){
-  proVerifyFail='';
   let d=null;try{d=JSON.parse(localStorage.getItem('fce_pro')||'null');}catch(e){}
   if(!d?.ok||!d.key){if(!(opts&&opts.quiet))gev('watermark_download',{feature});return false;}
-  const {pro,reason}=await authorizeExport();
-  if(pro) return true;
-  proVerifyFail=reason||'unknown';
-  console.warn('Pro export check failed:',proVerifyFail);
-  toast(demoNote(),'err',9000);
-  gev('pro_verify_failed',{feature,reason:proVerifyFail});
-  return false;
+  if(authOk.key===d.key&&performance.now()-authOk.t<240000)return true;
+  for(;;){
+    const {pro,reason}=await confirmPass();
+    if(pro){authOk={key:d.key,t:performance.now()};return true;}
+    console.warn('Pro export check failed:',reason);
+    gev('pro_verify_failed',{feature,reason:reason||'unknown'});
+    const pick=await askPass(reason||'unknown');
+    if(pick==='retry')continue;
+    return pick==='demo'?false:null;
+  }
+}
+function askPass(reason){
+  const over=/^ls_(status:expired|status:disabled|invalid:.*expired)/i.test(reason);
+  const m=document.getElementById('pq');
+  document.getElementById('pq-t').textContent=over?'THIS PASS HAS ENDED':"WE DIDN'T MAKE THE FILE YET";
+  document.getElementById('pq-p').textContent=over
+    ?'Your game is saved exactly as you left it. A new pass gets you the clean copy.'
+    :"We couldn't confirm your pass just now, so we stopped instead of printing a demo mark on cards you paid for. Your pass and your game are safe.";
+  document.getElementById('pq-go').textContent=over?'See passes':'Try again';
+  document.getElementById('pq-c').textContent=reason;
+  m.classList.add('open');document.getElementById('pq-go').focus();
+  return new Promise(res=>{
+    const end=v=>{m.classList.remove('open');res(v);};
+    document.getElementById('pq-go').onclick=()=>{if(over){end('close');goCheckout();}else end('retry');};
+    document.getElementById('pq-demo').onclick=()=>end('demo');
+    document.getElementById('pq-x').onclick=()=>end('close');
+    m.onclick=e=>{if(e.target===m)end('close');};
+  });
+}
+// The offer after a free download: they've just seen their own card, so this is
+// the moment to say what the clean copy costs. It stays until they close it.
+function offerClean(what){
+  const b=document.getElementById('cleanbar');if(!b||isPro)return;
+  document.getElementById('cleanbar-t').textContent=what;
+  b.classList.add('show');gev('paywall_seen',{placement:'after_download'});
 }
 function goCheckout(plan){
   autosaveNow(); // work survives the trip to checkout and back
@@ -1592,17 +1657,12 @@ function applyProLocks(){
   // only show while the user is on the free tier.
   document.getElementById('fnp').style.display=isPro?'none':'';
   document.getElementById('fns').style.display=isPro?'none':'';
-  // Branding (logo + the two text lines) is Pro-only. brandingOn stays whatever
-  // the user last chose — brandingActive() is what the renderers read — so a
-  // saved layout comes back intact the moment a pass is activated.
-  const sec=document.getElementById('branding-section');
-  if(sec)sec.classList.toggle('plocked',!isPro);
-  const lock=document.getElementById('brand-lock');
-  if(lock)lock.style.display=isPro?'none':'';
+  document.getElementById('brand-note').style.display=isPro?'none':'';
 }
-// The branding strip renders only when the user both switched it on and can pay
-// for it. Every height/draw path goes through this, so preview and PDF agree.
-function brandingActive(){return brandingOn&&isPro;}
+// The branding strip renders when it's switched on and has something in it. It is
+// free to try (1 Jan 2027): a free download carries the demo mark over the lot, so
+// people see their own card before they pay. Preview and PDF both go through this.
+function brandingActive(){return brandingOn&&!!(logoUrl||brandLine1()||brandLine2());}
 function brandLine1(){return document.getElementById('brand-text')?.value?.trim()||'';}
 function brandLine2(){return document.getElementById('brand-text2')?.value?.trim()||'';}
 
@@ -2000,11 +2060,25 @@ function showImportSummary(){
 // ============================================================
 // LOGO
 // ============================================================
+// A logo over ~300 KB used to vanish from the saved game, so it was gone when the
+// customer came back from checkout. Shrink it until it fits; 900px still prints sharp.
+async function shrinkLogo(url){
+  if(url.length<380000)return url;
+  const img=new Image();
+  try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});}catch(e){return url;}
+  for(const max of [900,700,500,350]){
+    const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const out=c.toDataURL('image/png');
+    if(out.length<380000||max===350)return out;
+  }
+}
 function hLogo(inp){
   const f=inp.files[0];if(!f)return;
   const rd=new FileReader();
-  rd.onload=e=>{
-    logoUrl=e.target.result;
+  rd.onload=async e=>{
+    logoUrl=await shrinkLogo(e.target.result);
     const img=new Image();
     img.onload=()=>{
       logoImg=img;
@@ -2036,7 +2110,6 @@ function setLogoScale(val){
   dPrev();
 }
 function togBranding(){
-  if(!isPro){goCheckout();return;}
   brandingOn=!brandingOn;
   syncBrandingUI();
   dPrev();
@@ -2969,6 +3042,7 @@ async function genPDF(){
   // Clean export needs live server authorization (FAIL CLOSED). Without it
   // the download still works — with a demo watermark.
   const clean=await exportAuth('pdf');
+  if(clean===null){btn.innerHTML=pdfBtnLabel();btn.disabled=!listStatus().ok;return;}
   btn.innerHTML='<span class="sp"></span> Loading...';
   loadPdfLib().then(()=>{
   btn.innerHTML='<span class="sp"></span> Generating...';
@@ -3042,7 +3116,8 @@ async function genPDF(){
       const safe=(document.getElementById('ct').value||'bingo').replace(/[^a-z0-9]/gi,'-').replace(/-+/g,'-').toLowerCase();
       doc.save(`${safe}-cards.pdf`);
       gev('pdf_downloaded',{card_count:pCount,layout,theme,is_pro:clean});
-      clean?toast(`Downloaded ${pCount} card${pCount>1?'s':''}!`,'ok'):toast(demoNote(`Downloaded ${pCount} demo card${pCount>1?'s':''} — a pass removes the watermark.`),proVerifyFail?'err':'ok',proVerifyFail?9000:undefined);
+      toast(`Downloaded ${pCount} ${clean?'':'demo '}card${pCount>1?'s':''}!`,'ok');
+      if(!clean)offerClean('Happy with how your cards look?');
     }catch(err){console.error(err);toast('PDF generation failed.','err');}
     finally{btn.innerHTML=pdfBtnLabel();btn.disabled=!listStatus().ok;}
   },60);
@@ -3064,6 +3139,7 @@ async function openGal(){
   // previews. Clean full-resolution images require live server
   // authorization — FAIL CLOSED.
   const pro=await exportAuth('gallery',{quiet:true});
+  if(pro===null){btn.innerHTML='📲 Generate Share Cards';btn.disabled=false;return;}
   btn.innerHTML='<span class="sp"></span> Generating...';
   setTimeout(async ()=>{
     galCvs=[];galSeeds=[];
@@ -3098,7 +3174,7 @@ async function openGal(){
 function cGal(){document.getElementById('gov').classList.remove('open');}
 
 async function dlCardPng(cv,n,title){
-  const clean=await exportAuth('png');
+  const clean=await exportAuth('png');if(clean===null)return;
   const a=document.createElement('a');
   const safe=(title||'bingo').replace(/[^a-z0-9]/gi,'-').toLowerCase();
   a.download=`${safe}-card-${String(n).padStart(3,'0')}.png`;
@@ -3116,7 +3192,7 @@ function buildLink(words,seed,n,title,clean){
 }
 
 async function cpLink(words,seed,n,title,btn){
-  const clean=await exportAuth('share_link');
+  const clean=await exportAuth('share_link');if(clean===null)return;
   const url=buildLink(words,seed,n,title,clean);
   if(!url){toast('Word list too large for a share link — download PNG instead.','err');return;}
   try{await navigator.clipboard.writeText(url);btn.textContent='✓ Copied';btn.classList.add('cp');setTimeout(()=>{btn.textContent='🔗 Link';btn.classList.remove('cp');},2200);}
@@ -3126,7 +3202,7 @@ async function cpLink(words,seed,n,title,btn){
 // Same encoded card URL as cpLink(), wrapped as an <iframe> a teacher can
 // paste onto their own site — free exports stay watermarked either way.
 async function cpEmbed(words,seed,n,title,btn){
-  const clean=await exportAuth('embed');
+  const clean=await exportAuth('embed');if(clean===null)return;
   const url=buildLink(words,seed,n,title,clean);
   if(!url){toast('Word list too large to embed — download PNG instead.','err');return;}
   const code=`<iframe src="${url}" width="480" height="860" frameborder="0" style="border:1px solid #ccc;border-radius:8px;max-width:100%"></iframe>`;
@@ -3142,6 +3218,7 @@ async function dlZip(){
   if(!galCvs.length){toast('Generate cards first.','err');return;}
   const btn=document.querySelector('.bzip');btn.innerHTML='<span class="sp"></span> Loading...';btn.disabled=true;
   const clean=await exportAuth('zip');
+  if(clean===null){btn.innerHTML='↓ Download All (ZIP)';btn.disabled=false;return;}
   await loadZipLib();
   const title=document.getElementById('ct').value||'bingo';
   const safe=title.replace(/[^a-z0-9]/gi,'-').toLowerCase();
@@ -3151,7 +3228,8 @@ async function dlZip(){
     const blob=await zip.generateAsync({type:'blob'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${safe}-cards.zip`;a.click();
     gev('zip_downloaded',{card_count:galCvs.length,is_pro:clean});
-    clean?toast('ZIP downloaded!','ok'):toast(demoNote('Demo ZIP downloaded — a pass removes the watermark.'),proVerifyFail?'err':'ok',proVerifyFail?9000:undefined);
+    toast(clean?'ZIP downloaded!':'Demo ZIP downloaded.','ok');
+    if(!clean)offerClean('Happy with how your cards look?');
   }catch(e){toast('ZIP failed.','err');}
   finally{btn.innerHTML='↓ Download All (ZIP)';btn.disabled=false;}
 }
