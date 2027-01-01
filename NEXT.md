@@ -1,4 +1,31 @@
-# What's next — 2026-09-09 (updated 2026-12-08)
+# What's next — 2026-09-09 (updated 2027-01-01)
+
+## 2027-01-01: customers can make the same cards as the packs (branch, not live until the owner has seen it)
+
+The new One Hit Wonders packs were drawn with this generator's own code, but a
+customer needed about a dozen settings to get there, and a few things they
+could not reach at all. Checked by rendering: all 500 One Hit Wonders cards made
+through the page (1-250 Party color, 251-500 Ink saver) match the pack files
+with no differing pixel at 50 dpi.
+
+- **Ready-made looks** (`LOOKS`, top of Step 02): one tap each. Two new themes,
+  `pink` and `teal`, are the two packs' colours.
+- **Squares show** sits under the list for any song list, typed ones included.
+  `sk` is now 0, 1 or 2: 2 also stacks a typed "Song - Artist" line; 1 is an
+  older save and keeps the strict en-dash rule, so its cards do not change.
+- **Keep long words in one piece** (`ww`): shrinks a square before splitting a
+  word. Games and share links saved without `ww` keep the old splitting; a
+  `?load=` hand-over or a landing-page starter without it gets the new one.
+- **First card number** (`ps`): picks the shuffle as well, so a second batch
+  never repeats the first.
+- **Share links** now carry the card size, fill mode, header row and font size.
+  They didn't, so a guest in a 4x4 game could get our sample songs. Looking at a
+  shared card no longer overwrites the viewer's own autosaved game.
+- **The print preview** uses the PDF's type and sizes, so it shows the card that
+  prints. The PDF has only the built-in Helvetica, Times and Courier: "Oswald"
+  prints as Helvetica Bold, as it always has. Embedding the real fonts would
+  change every card, the packs included, so it is the owner's call.
+
 
 ## 2026-12-08: a paying customer got a watermarked PDF with his logo on it
 
