@@ -2357,6 +2357,7 @@ function pLook(el){
   layout=L.layout;document.getElementById('lsel').value=layout;
   if(L.freeShade)freeShade=L.freeShade;
   bingoRow=false;syncBingoUI();
+  wholeW=true;syncWhole(); // part of the look, also in an older game that had it off
   document.getElementById('fsz').value=L.fontSize;
   pTheme(document.querySelector(`[data-t="${L.theme}"]`));
   pFSize(L.fontSize);
