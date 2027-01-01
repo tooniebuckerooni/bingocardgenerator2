@@ -817,7 +817,7 @@ textarea:focus{border-color:rgba(245,166,35,.5)}
     <label class="fl">Square List</label>
     <textarea id="wl" placeholder="One item per line.&#10;&#10;Don't Stop Believin'&#10;Sweet Child O' Mine&#10;Livin' on a Prayer&#10;Hotel California&#10;&#10;Minimum 25 squares for a 5 × 5 card."></textarea>
     <div class="ws warn" id="wst">0 squares — need at least 25</div>
-    <div id="pairhint" class="phint">🎵 Music bingo? Type <b>Song - Artist</b> on each line and the song can print big with the artist under it.</div>
+    <div id="pairhint" class="phint">🎵 Music bingo? Type <b>Song - Artist</b> on each line and the song can print big with the artist under it. No artist? Just type the song.</div>
     <div id="impsum" class="imps" style="display:none"></div>
     <div id="wchk" style="display:none;margin-top:10px"></div>
 
@@ -1880,6 +1880,8 @@ const PL_SONGTAG=/[(\[][^)\]]*\b(feat|ft|featuring|with|from|re-?master(ed)?|rem
 // import panel sends people down) writes the artist first.
 const PL_LIST_ARTIST_FIRST=true;
 
+// "Tequila - " or "- The Champs": the other side was left blank, so drop the dash.
+function plOneSide(l){return l.replace(/\s+[-–—]$|^[-–—]\s+/g,'');}
 function plClean(s){return (s||'').replace(/\s+/g,' ').trim();}
 
 // "Artist - Song" or "Song - Artist"? Only marks that sit on songs count: a
@@ -1916,6 +1918,7 @@ function parsePlaylistList(lines,def){
     let l=plClean(plClean(raw).replace(/^"(.*)"$/,'$1'));
     if(!l||/^#(EXT|\s|$)/i.test(l))continue; // blanks, M3U and comment lines ("#1 Crush" is a song)
     l=l.replace(/^\d+[.)]\s*/,'');           // "1. " / "12) " numbering
+    l=plOneSide(l);
     if(!l)continue;
     const seg=l.split(PL_SEP);
     segs.push(seg.length===3&&PL_TAG.test(seg[2])?[l]:seg); // "Hotel California - 2013 Remaster" is one song
@@ -1935,7 +1938,7 @@ function readBoxList(lines,prev,def=PL_LIST_ARTIST_FIRST){
   const ours=lines.some(l=>/\s–\s/.test(l))&&!lines.some(l=>/\s-\s/.test(l));
   const r=parsePlaylistList(lines,ours?prev==='artist_title':def);
   const paired=r.tracks.filter(t=>t.a).length;
-  return paired>=2&&paired*2>=r.tracks.length?r:null;
+  return paired>=2?Object.assign(r,{paired}):null;
 }
 
 // Header cells compared as bare lowercase letters: "Artist Name(s)" is
@@ -2037,7 +2040,7 @@ function readBoxImport(prev){
   const text=document.getElementById('wl').value,r=readBoxList(text.split('\n'),prev,boxPasted);
   if(!r)return null;
   const sw=!!(lastImport&&lastImport.raw&&lastImport.swapped);
-  return{tracks:sw?r.tracks.map(tr=>flipTrack(tr,!r.af)):r.tracks,af:sw?!r.af:r.af,name:'',raw:true,box:text,swapped:sw};
+  return{tracks:sw?r.tracks.map(tr=>flipTrack(tr,!r.af)):r.tracks,af:sw?!r.af:r.af,name:'',raw:true,box:text,swapped:sw,some:r.paired*2<r.tracks.length?r.paired:0};
 }
 
 function importPlaylistFile(input){
@@ -2118,7 +2121,8 @@ function showImportSummary(){
   document.getElementById('pairhint').style.display=lastImport?'none':'';
   if(!lastImport){box.style.display='none';return;}
   const n=lastImport.name?lastImport.tracks.length:getW().length,ex=lastImport.tracks.find(tr=>tr.a);
-  box.innerHTML=`✓ <b>${n} song${n!==1?'s':''}</b> ${lastImport.name?'from '+esc(lastImport.name):'in your list'}`
+  box.innerHTML=(lastImport.some?`✓ <b>${lastImport.some} squares</b> have an artist. The rest stay as they are.`
+    :`✓ <b>${n} song${n!==1?'s':''}</b> ${lastImport.name?'from '+esc(lastImport.name):'in your list'}`)
     +`<div class="ot" style="margin:12px 0 8px">Squares show</div><div class="fmtg">`
     +PL_FORMATS.map(([f,l])=>`<button class="pp${f===spFmt&&!lastImport.raw?' sl':''}" type="button" data-fmt="${f}" onclick="pFmt(this)">${l}</button>`).join('')+'</div>'
     +(lastImport.raw?'<div class="impx" style="margin-top:10px">Tap one. Song over Artist prints the song big with the artist under it.</div>':'')
@@ -2704,7 +2708,9 @@ function stackParts(word){
   const i=word.indexOf(' – ');
   if(i>0&&i+3<word.length)return[word.slice(0,i),word.slice(i+3)];
   if(stackSq===1)return null;
-  const seg=word.trim().split(PL_SEP);
+  const one=plOneSide(word.trim());
+  if(one!==word.trim()&&!PL_SEP.test(one))return one?[one,'']:null;
+  const seg=one.split(PL_SEP);
   if(seg.length<3||(seg.length===3&&PL_TAG.test(seg[2])))return null;
   const tr=plTrack(seg,false);
   return tr.t&&tr.a?[tr.t,tr.a]:null;

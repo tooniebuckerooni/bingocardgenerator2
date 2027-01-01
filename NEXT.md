@@ -1,6 +1,6 @@
 # What's next — 2026-09-09 (updated 2027-01-01)
 
-## 2027-01-01: customers can make the same cards as the packs (branch, not live until the owner has seen it)
+## 2027-01-01: customers can make the same cards as the packs (owner said yes, live 1 Jan)
 
 The new One Hit Wonders packs were drawn with this generator's own code, but a
 customer needed about a dozen settings to get there, and a few things they
@@ -13,6 +13,7 @@ with no differing pixel at 50 dpi.
 - **Squares show** sits under the list for any song list, typed ones included.
   `sk` is now 0, 1 or 2: 2 also stacks a typed "Song - Artist" line; 1 is an
   older save and keeps the strict en-dash rule, so its cards do not change.
+  A line with no artist, or a dash with nothing after it, is a plain square.
 - **Keep long words in one piece** (`ww`): shrinks a square before splitting a
   word. Games and share links saved without `ww` keep the old splitting; a
   `?load=` hand-over or a landing-page starter without it gets the new one.
