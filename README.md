@@ -77,11 +77,19 @@ rather than throwing — every read of a persisted theme key goes through it.
 `midnight` is still in `THEMES` for exactly this reason even though its swatch
 was removed from the picker.
 
-**Branding is Pro.** Logo and the two branding text lines are gated behind a
-pass (`brandingActive()` = `brandingOn && isPro`). Free users get everything
-else, with a demo watermark on exports. If you change this, the claim appears in
-five places: `index.html` lines ~61, ~914, ~974, ~1316 and **`terms.html`** —
-that last one is the document a customer gets pointed at in a dispute.
+**Branding is free to try (Jan 2027).** The logo and the two branding lines show in
+the preview and print on free downloads under the demo watermark; the paid part is the
+clean copy. `brandingActive()` is true when branding is switched on and has content.
+Branding still prints on PDFs only, not on PNGs, ZIPs or share links. The free/Pro
+claim appears in `index.html` (gate lines under both download buttons, the plans
+intro, the FAQ and its schema) and **`terms.html`**, which is the document a customer
+gets pointed at in a dispute.
+
+**A customer with a stored pass never gets a surprise watermark (Jan 2027).**
+`exportAuth()` returns true (clean), false (demo) or **null (make nothing)**, and every
+caller must handle null. A failed check retries once, activates a key Lemon Squeezy
+calls `inactive`, then stops and asks (`askPass()`). A wrong computer clock is tolerated
+for up to 26 hours (`CLOCK_GRACE_MS`). Nothing in `worker.js` had to change.
 
 ## The autosave contract
 
